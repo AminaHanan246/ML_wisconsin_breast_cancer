@@ -50,7 +50,7 @@ def fix_imbalance(method,data, target_column):
         return df_balanced
 
 def strat_k_fold(X, y, model, n_splits=10, shuffle= True, random_state=42):
-    skf = StratifiedKFold(n_splits, shuffle, random_state)
+    skf = StratifiedKFold(n_splits=n_splits, shuffle=shuffle, random_state=random_state)
 
     # Accuracy
     acc_scores = cross_val_score(model, X, y, cv=skf, scoring="accuracy")
@@ -140,7 +140,7 @@ def ml_model(X_train,y_train, X_test, y_test,  input_model, tuning = False):
         return acc_scores,rec_scores, prec_scores, f1_scores
 
 if __name__=='__main__':
-    path = r"D:\BI_prj\ML_biomarker"
+    path = r"D:\BI_prj\ML_biomarker\wisconsin_breast_cancer"
     os.chdir(path.replace("\\","/"))
     brst_canc = pd.read_csv("wisconsin_breast_cancer.csv")
 
@@ -387,128 +387,45 @@ if __name__=='__main__':
     *As we continue down, the training data have undergone resampling while testing data remains untouched.
     """
 
-    X_train = df_balanced[features]
-    y_train = df_balanced["diagnosis"]
 
-# # Print the best parameters found
-# print("\nBest LR Hyperparameters from RandomizedSearchCV:")
-# print(best_params)
-#
-# # Get the Best model
-# best_lr_model = random_search.best_estimator_
-#
-# # Use the best model to predict on the test set
-# y_pred_best = best_lr_model.predict(X_test_scaled)
-#
-# print("\nLogistic Regression Model Performance with Best Hyperparameters:")
-# print(f"Accuracy Score       : {accuracy_score(y_test, y_pred_best):.4f}")
-# print(f"Confusion Matrix     :\n{confusion_matrix(y_test, y_pred_best)}")
-# print(f"Recall               : {recall_score(y_test, y_pred_best)}")
-# print(f"Precision Score      : {precision_score(y_test, y_pred_best):.4f}")
-# print(f"F1 Score             : {f1_score(y_test, y_pred_best):.4f}")
-#
-# #DECISION TRESS
-# #===============================
-# param_dist = {
-#     "max_depth": [None, 5, 10, 20, 30],         # Maximum depth of the tree (None = nodes expanded until all leaves are pure)
-#     "min_samples_split": [2, 5, 10],            # Minimum number of samples required to split a node
-#     "min_samples_leaf": [1, 2, 4],              # Minimum number of samples required at a leaf node
-#     "max_features": ["sqrt", "log2", None],     # Number of features to consider when looking for best split
-# }
-#
-# dt_model = DecisionTreeClassifier()
-#
-# # RandomizedSearchCV setup
-# # - cv=5 means 5-fold cross-validation
-# # - n_iter=20 means test 20 random combinations from param_dist
-# # - scoring='accuracy' means we'll optimize for accuracy
-# random_search = RandomizedSearchCV(
-#     estimator=dt_model,
-#     param_distributions=param_dist,
-#     n_iter=20,
-#     cv=5,
-#     scoring="accuracy",
-#     verbose=2,
-#     random_state=42
-# )
-#
-#
-# random_search.fit(X_train_scaled, y_train)
-#
-# # Print the best parameters found
-# print("\nBest DT Hyperparameters from RandomizedSearchCV:")
-# print(random_search.best_params_)
-#
-# # Get the Best model
-# best_dt_model = random_search.best_estimator_
-#
-# # Use the best model to predict on the test set
-# y_pred_best = best_dt_model.predict(X_test_scaled)
-#
-# print("\nDecision Tree Model Performance with Best Hyperparameters:")
-# print(f"Accuracy Score       : {accuracy_score(y_test, y_pred_best):.4f}")
-# print(f"Confusion Matrix     :\n{confusion_matrix(y_test, y_pred_best)}")
-# print(f"Recall               : {recall_score(y_test, y_pred_best)}")
-# print(f"Precision Score      : {precision_score(y_test, y_pred_best):.4f}")
-# print(f"F1 Score             : {f1_score(y_test, y_pred_best):.4f}")
-#
-# #RANDOMN FORESTS
-# #===============================
-#
-# param_dist = {
-#     "n_estimators": [100, 200, 300, 400, 500],  # Number of trees in the forest
-#     "max_depth": [None, 5, 10, 20, 30],         # Maximum depth of the tree (None = nodes expanded until all leaves are pure)
-#     "min_samples_split": [2, 5, 10],            # Minimum number of samples required to split a node
-#     "min_samples_leaf": [1, 2, 4],              # Minimum number of samples required at a leaf node
-#     "max_features": ["sqrt", "log2", None],     # Number of features to consider when looking for best split
-#     "bootstrap": [True]                  # Whether bootstrap samples are used when building trees
-# }
-#
-# # Initialize the Random Forest Classifier
-# rf_model = RandomForestClassifier(random_state=42, oob_score=True)
-#
-# # RandomizedSearchCV setup
-# # - cv=5 means 5-fold cross-validation
-# # - n_iter=20 means test 20 random combinations from param_dist
-# # - scoring='accuracy' means we'll optimize for accuracy
-# random_search = RandomizedSearchCV(
-#     estimator=rf_model,
-#     param_distributions=param_dist,
-#     n_iter=20,
-#     cv=5,
-#     scoring="accuracy",
-#     verbose=2,
-#     random_state=42
-# )
-#
-# # Fit RandomizedSearchCV on the training data
-# random_search.fit(X_train_scaled, y_train)
-#
-# # Print the best parameters found
-# print("\nBest Hyperparameters from RandomizedSearchCV:")
-# print(random_search.best_params_)
-#
-# # Get the Best model
-# best_rf_model = random_search.best_estimator_
-#
-# # OOB score of the best model
-# print(f"\nOOB Score (Best Model): {best_rf_model.oob_score_:.4f}")
-#
-# # Use the best model to predict on the test set
-# y_pred_best = best_rf_model.predict(X_test_scaled)
-#
-# # Evaluate performance on test set
-# print("\nRandom Forest Model Performance with Best Hyperparameters:")
-# print(f"Accuracy Score       : {accuracy_score(y_test, y_pred_best):.4f}")
-# print(f"Confusion Matrix     :\n{confusion_matrix(y_test, y_pred_best)}")
-# print(f"Recall               : {recall_score(y_test, y_pred_best)}")
-# print(f"Precision Score      : {precision_score(y_test, y_pred_best):.4f}")
-# print(f"F1 Score             : {f1_score(y_test, y_pred_best):.4f}")
-#
-# """
-# Among the model after hyperparameter tuning,
-# Random Forest model showed the highest:
-# Accuracy - 0.9737
-# Recall - 0.9767
-# Since breast cancer data, recall needs to be given importance as False negatives can be high risk, while false positive pose only low risk
-# """
+    for run_ml in run_model:
+        acc_score, rec_score, prec_score, f_score, confusion_mat, best_model, best_params = ml_model(X_train, y_train, X_test, y_test, run_ml, tuning=True)
+        print(f"\n{run_ml.capitalize()} Model Performance with Best Hyperparameters:")
+        if run_ml == 'logistic regression':
+            print("\nBest Hyperparameters from RandomizedSearchCV:")
+            print(best_params)
+            # Evaluate performance on test set
+            print(f"Accuracy Score       : {acc_score:.4f}")
+            print(f"Confusion Matrix     :\n{confusion_mat}")
+            print(f"Recall               : {rec_score:.4f}")
+            print(f"Precision Score      : {prec_score:.4f}")
+            print(f"F1 Score             : {f_score:.4f}")
+
+        elif run_ml == 'decision tree':
+            print("\nBest Hyperparameters from RandomizedSearchCV:")
+
+            # Evaluate performance on test set
+            print(f"Accuracy Score       : {acc_score:.4f}")
+            print(f"Confusion Matrix     :\n{confusion_mat}")
+            print(f"Recall               : {rec_score:.4f}")
+            print(f"Precision Score      : {prec_score:.4f}")
+            print(f"F1 Score             : {f_score:.4f}")
+
+        elif run_ml == 'random forest':
+            print("\nBest Hyperparameters from RandomizedSearchCV:")
+
+            # Evaluate performance on test set
+            print(f"Accuracy Score       : {acc_score:.4f}")
+            print(f"Confusion Matrix     :\n{confusion_mat}")
+            print(f"Recall               : {rec_score:.4f}")
+            print(f"Precision Score      : {prec_score:.4f}")
+            print(f"F1 Score             : {f_score:.4f}")
+
+
+    """
+    Among the model after hyperparameter tuning,
+    Random Forest model showed the highest:
+    Accuracy - 0.9737
+    Recall - 0.9767
+    Since breast cancer data, recall needs to be given importance as False negatives can be high risk, while false positive pose only low risk
+    """
